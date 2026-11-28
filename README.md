@@ -1,24 +1,15 @@
-# Spatia ownership cost calculator (pilot)
+# spatia-ownership-cost-calculator
 
-What a home costs to own each month: the loan, mortgage insurance, property tax, homeowners and flood insurance, the HOA fee,
-electricity and gas, water and upkeep. Enter the home's street address. Every input starts from an estimate for that home; change
-any input, or type your own figure for any cost.
+What a home costs to own each month: loan, mortgage insurance, property tax, insurance, HOA and upkeep.
 
-The method and the sources are in [docs/study.md](docs/study.md).
+**This repo holds code only.** Its documentation, agent rules, agent memory, skills and commands
+live in [spatia-base](https://github.com/ztzhou1224/spatia-base/tree/main):
 
-```bash
-pnpm install
-pnpm dev        # the app on http://localhost:5173/
-pnpm test       # the estimate rules
-pnpm build      # typecheck and the static site in dist/
-pnpm data       # rebuild the data tables (needs a Spatia data-service token; see docs/study.md)
-```
+| What | Where in spatia-base |
+|---|---|
+| Docs for this repo | [`docs/repos/spatia-ownership-cost-calculator/`](https://github.com/ztzhou1224/spatia-base/tree/main/docs/repos/spatia-ownership-cost-calculator) |
+| Agent rules (the old `CLAUDE.md` / `AGENTS.md`) | [`agents/repos/spatia-ownership-cost-calculator/`](https://github.com/ztzhou1224/spatia-base/tree/main/agents/repos/spatia-ownership-cost-calculator) |
+| Every Markdown file that used to be here, verbatim, same paths | [`docs/archive/spatia-ownership-cost-calculator/`](https://github.com/ztzhou1224/spatia-base/tree/main/docs/archive/spatia-ownership-cost-calculator) |
 
-Live at https://cost.runspatia.com: one Cloudflare Worker (`workers/app.ts`, `wrangler.jsonc`) serves the static site and
-`/api/lookup` (an address → Spatia's geocoder and data service). Deploy: `pnpm build && pnpm exec wrangler deploy`; the Worker's
-secrets `SPATIA_CLIENT_ID` / `SPATIA_CLIENT_SECRET` are a spatia-auth service client (audience `geocode`). Locally, put them in
-`.dev.vars` (git-ignored) and run `pnpm exec wrangler dev`.
-
-The site's data: the data tables are JSON files under `public/data/` and `src/data/`, built by `scripts/build-data.ts`.
-Two modules come from Spatia Home (`spatia-report`): the RECS energy formula (`src/lib/energy.ts`,
-`src/data/energy-formula.generated.json`) and Florida's tax back-test (`src/data/fl-tax.generated.json`, trimmed by the build).
+A code comment that cites a doc (for example `docs/plans/….md` or `DEPLOY.md`) means that path
+under `spatia-base/docs/archive/spatia-ownership-cost-calculator/`.
