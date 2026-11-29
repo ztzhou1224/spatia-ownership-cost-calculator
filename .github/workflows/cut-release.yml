@@ -1,8 +1,9 @@
 # Cut a release BY HAND only (owner, 2026-11-19: "Cut a release" / "Can't you do that?"): Actions -> Cut release -> Run workflow.
-# It tags the branch head vYYYY.MM.DD (or the tag given), creates the GitHub release with notes from the commits since the last
+# It tags the head of main vYYYY.MM.DD (or the tag given), creates the GitHub release with notes from the commits since the last
 # release, then builds and deploys the Worker to cost.runspatia.com when the repository has the secrets CLOUDFLARE_ALL_IN_ONE and
 # CLOUDFLARE_ACCOUNT_ID (as Home and Crime); without them the deploy step is skipped with a note. It runs no tests: the gate
 # (pnpm test, pnpm build) runs before a push. The Worker's own secrets stay on Cloudflare. No push, pull request or schedule trigger.
+# It runs only from main (owner, 2026-11-29, answer 16 = A): started on any other branch or tag, the first step fails.
 name: Cut release
 
 on:
@@ -20,6 +21,14 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Refuse any ref but main
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Cut release runs only from main. This run was started on $REF. Start it again with 'Use workflow from: main'."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
