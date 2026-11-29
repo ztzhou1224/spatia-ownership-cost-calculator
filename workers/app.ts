@@ -176,6 +176,16 @@ export async function answer(env: Env, address: string): Promise<LookupAnswer> {
   return { ok: true, facts };
 }
 
+/** noindex while in development, owner 2026-11-29: every HTML page the Worker serves says so (public/_headers covers the
+ * assets served without the Worker). To index again, return the response unchanged. */
+export const ROBOTS = "noindex, nofollow";
+export function withRobots(res: Response): Response {
+  if (!(res.headers.get("Content-Type") ?? "").startsWith("text/html")) return res;
+  const out = new Response(res.body, res);
+  out.headers.set("X-Robots-Tag", ROBOTS);
+  return out;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -195,6 +205,6 @@ export default {
         return json({ ok: false, reason: "unavailable" }, 502);
       }
     }
-    return env.ASSETS.fetch(request);
+    return withRobots(await env.ASSETS.fetch(request));
   },
 };

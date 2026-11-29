@@ -1,5 +1,5 @@
+# Crawlable on purpose: crawlers must fetch the page to see its noindex (noindex while in development, owner 2026-11-29).
+# No Sitemap line until indexing is turned on again.
 User-agent: *
 Allow: /
 Disallow: /api/
-
-Sitemap: https://cost.runspatia.com/sitemap.xml

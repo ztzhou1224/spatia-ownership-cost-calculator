@@ -1,0 +1,3 @@
+# noindex while in development, owner 2026-11-29: delete this rule (and the meta tag in index.html, withRobots in workers/app.ts) to index again.
+/*
+  X-Robots-Tag: noindex, nofollow
