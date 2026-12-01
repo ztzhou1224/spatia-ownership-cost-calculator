@@ -11,9 +11,29 @@
  *   - `set_line_<line>` with the monthly figure typed (`new_value`, `new_value_num`, `default_value`) / `reset_line_<line>`;
  *   - `search_address` for a search (no query text).
  * The page address Google gets has no query (`page_location` without `?zip=`).
+ *
+ * Owner opt-out, shared by every runspatia.com site: the cookie `spatia_notrack=1` (Domain=runspatia.com, Path=/, not HttpOnly,
+ * set by an endpoint on runspatia.com). With it, Tag Manager is never loaded and every event function is a no-op.
  */
 export const GTM_ID = "GTM-N3B62N2R";
 export const GTM_HOST = "cost.runspatia.com";
+/** The opt-out cookie's name; the opt-out is exactly `spatia_notrack=1`. */
+export const OPT_OUT_COOKIE = "spatia_notrack";
+
+/** True when a `document.cookie` string holds exactly `spatia_notrack=1` (not `xspatia_notrack=1`, not `spatia_notrack=0`). */
+export function optedOut(cookieString: string | null | undefined): boolean {
+  if (!cookieString) return false;
+  return cookieString.split(";").some((part) => part.trim() === `${OPT_OUT_COOKIE}=1`);
+}
+
+/** The opt-out as this page sees it; false where there is no document. */
+function pageOptedOut(): boolean {
+  try {
+    return typeof document !== "undefined" && optedOut(document.cookie);
+  } catch {
+    return false;
+  }
+}
 
 type TagWindow = Window & { dataLayer?: unknown[] };
 
@@ -35,6 +55,7 @@ function gtag(..._args: unknown[]): void {
 
 export function initAnalytics(): void {
   if (!import.meta.env.PROD || typeof window === "undefined" || location.hostname !== GTM_HOST) return;
+  if (pageOptedOut()) return; // the owner's opt-out: no Tag Manager, no events
   enabled = true;
   const w = window as TagWindow;
   w.dataLayer = w.dataLayer || [];
@@ -54,9 +75,9 @@ export function valueText(v: unknown): string {
   return String(v).slice(0, 100);
 }
 
-/** One event (a no-op outside production on cost.runspatia.com). */
+/** One event (a no-op outside production on cost.runspatia.com, and when opted out, also after the page loaded). */
 export function track(name: string, params: Record<string, string | number> = {}): void {
-  if (!enabled) return;
+  if (!enabled || pageOptedOut()) return;
   gtag("event", name.slice(0, 40), params);
 }
 
