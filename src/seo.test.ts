@@ -36,3 +36,10 @@ describe("noindex while in development", () => {
     expect(js.headers.get("X-Robots-Tag")).toBeNull();
   });
 });
+
+// Google AdSense site verification: the meta tag only, no AdSense script.
+describe("AdSense site verification", () => {
+  it("index.html carries the google-adsense-account meta", () => {
+    expect(read("index.html")).toContain('<meta name="google-adsense-account" content="ca-pub-5955980275109163" />');
+  });
+});
